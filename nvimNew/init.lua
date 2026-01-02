@@ -15,7 +15,7 @@ vim.o.smartcase = true
 vim.o.signcolumn = "no"
 vim.o.incsearch = true
 vim.o.updatetime = 300
-vim.o.winborder = "bold"
+vim.o.winborder = "rounded"
 vim.o.cursorcolumn = false
 vim.o.signcolumn = "yes"
 -- windows
@@ -25,30 +25,42 @@ vim.o.splitright = true
 vim.g.mapleader = " "
 
 vim.pack.add({
-    {src = "https://github.com/vague2k/vague.nvim"},
     {src = "https://github.com/echasnovski/mini.nvim"},
     {src = "https://github.com/neovim/nvim-lspconfig"},
     {src = "https://github.com/rafamadriz/friendly-snippets"},
     {src = "https://github.com/Saghen/blink.cmp"},
-    {src = "https://github.com/mikesmithgh/kitty-scrollback.nvim"}
+    {src = "https://github.com/nvim-treesitter/nvim-treesitter"},
 })
 vim.cmd(":hi statusline guibg=NONE")
-require("vague").setup()
-vim.cmd.colorscheme("vague")
 
+-- mini config
 require("mini.tabline").setup()
 require("mini.sessions").setup()
 require("mini.starter").setup({
     evaluate_single = true,
     header = table.concat({
-"                         ███                 ",
-"                        ░░░                  ",
-" ████████   █████ █████ ████  █████████████  ",
-"░░███░░███ ░░███ ░░███ ░░███ ░░███░░███░░███ ",
-" ░███ ░███  ░███  ░███  ░███  ░███ ░███ ░███ ",
-" ░███ ░███  ░░███ ███   ░███  ░███ ░███ ░███ ",
-" ████ █████  ░░█████    █████ █████░███ █████",
-"░░░░ ░░░░░    ░░░░░    ░░░░░ ░░░░░ ░░░ ░░░░░ ",
+"                                    ==    ", 
+"                                  ====    ", 
+"                                 =+=+=+   ", 
+"                                 ==+ ==+  ", 
+"                                ====+==+  ", 
+"                     ===        +=+=+===  ", 
+"               ===== ---- =:::   =======  ", 
+"            ======= =---===-::::  =====   ", 
+"          ==================----   +==    ", 
+"         =========== ===== -------------- ", 
+"       ======== -------------------       ", 
+"      ======= ------- -----------=        ", 
+"     ======---------------- --------      ", 
+"    =====------------- ------------       ", 
+"   ==== ---------------------------       ", 
+"   ===----------------- ----------        ", 
+"   ==----------------------------         ", 
+"   =-------------------- -------          ", 
+"    --------------------------            ", 
+"    =-------------------- --              ", 
+"      -------------------                 ", 
+"         ------------                     ", 
   }, "\n"),
     items = {
       require("mini.starter").sections.builtin_actions(),
@@ -75,6 +87,14 @@ require("mini.jump2d").setup()
 require("mini.extra").setup()
 require("mini.ai").setup()
 
+-- treesitter
+require'nvim-treesitter'.install { 'rust',  'zig', 'toml', 'hyprlang', 'python', 'qmljs', 'lua', 'zsh', 'go','javascript', 'css', 'typescript', 'cmake', 'cpp', 'typst' }
+
+vim.filetype.add({
+  pattern = { [".*/mango/.*%.conf"] = "hyprlang" },
+})
+
+-- keybinds
 vim.keymap.set("n", "<leader>ff", ":Pick files<CR>")
 vim.keymap.set("n", "<leader>fm", ":lua MiniFiles.open()<CR>")
 vim.keymap.set("n", "<leader>c", ":lua MiniPick.start({ source = { items = vim.fn.readdir('/home/krabs/.config/nvim') } })<CR>")
@@ -86,6 +106,7 @@ vim.keymap.set("n", "<leader>yy", '"+Y')
 
 vim.ui.select = require("mini.pick").ui_select
 
+-- lsp config
 vim.lsp.config('lua_ls', {on_init = function(client)
 if client.workspace_folders then
     local path = client.workspace_folders[1].name
@@ -187,5 +208,45 @@ require("blink.cmp").setup({
   signature = { enabled = true }
 })
 
-require("kitty-scrollback").setup()
+-- Matugen theme
+
+-- An example subset of your init.lua
+
+local function source_matugen()
+  -- Update this with the location of your output file
+  local matugen_path = os.getenv("HOME") .. "/.config/nvim/generated.lua"  -- dofile doesn't expand $HOME or ~
+
+  local file, err = io.open(matugen_path, "r")
+  -- If the matugen file does not exist (yet or at all), we must initialize a color scheme ourselves
+  if err ~= nil then
+    -- Some placeholder theme, this will be overwritten once matugen kicks in
+    vim.cmd('colorscheme base16-catppuccin-mocha')
+
+    -- Optionally print something to the user
+    vim.print("A matugen style file was not found, but that's okay! The colorscheme will dynamically change if matugen runs!")
+  else
+    dofile(matugen_path)
+    io.close(file)
+  end
+end
+
+-- Main entrypoint on matugen reloads
+local function auxiliary_function()
+  -- Load the matugen style file to get all the new colors
+  local matugen_path = os.getenv("HOME") .. "/.config/nvim/generated.lua"
+  source_matugen()
+
+  -- Any other options you wish to set upon matugen reloads can also go here!
+  vim.api.nvim_set_hl(0, "Comment", { italic = true })
+end
+
+-- Register an autocmd to listen for matugen updates
+vim.api.nvim_create_autocmd("Signal", {
+  pattern = "SIGUSR1",
+  callback = auxiliary_function,
+})
+
+-- Additionally call this function once on startup to query for matugen's theme
+-- or set a default
+auxiliary_function()
 
