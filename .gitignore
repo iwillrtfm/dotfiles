@@ -1,2 +1,9 @@
 nushell/history.txt
 nushell/plugin.msgpackz
+.emacs.d/eln-cache
+.emacs.d/auto-save-list
+.emacs.d/straight
+.emacs.d/elpa
+.emacs.d/url
+.emacs.d/history
+.emacs.d/eshell
