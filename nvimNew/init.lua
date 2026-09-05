@@ -5,6 +5,7 @@ vim.o.number = true
 
 -- indent, tabs
 vim.o.tabstop = 4
+vim.o.softtabstop = 4
 vim.o.shiftwidth = 4
 vim.o.autoindent = true
 vim.o.expandtab = true
@@ -15,53 +16,46 @@ vim.o.smartcase = true
 vim.o.signcolumn = "no"
 vim.o.incsearch = true
 vim.o.updatetime = 300
-vim.o.winborder = "rounded"
+vim.o.winborder = "single"
 vim.o.cursorcolumn = false
 vim.o.signcolumn = "yes"
+vim.o.termguicolors = true
 -- windows
+vim.o.splitright = false
 vim.o.splitbelow = true
-vim.o.splitright = true
 
 vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+vim.o.timeoutlen = 300
 
 vim.pack.add({
     {src = "https://github.com/echasnovski/mini.nvim"},
     {src = "https://github.com/neovim/nvim-lspconfig"},
     {src = "https://github.com/rafamadriz/friendly-snippets"},
-    {src = "https://github.com/Saghen/blink.cmp"},
-    {src = "https://github.com/nvim-treesitter/nvim-treesitter"},
+    {src = "https://github.com/Saghen/blink.cmp", version = 'v1'},
+    {src = "https://github.com/nvim-treesitter/nvim-treesitter.git"},
+    {src = "https://github.com/catgoose/nvim-colorizer.lua"},
+    {src = "https://github.com/metalelf0/black-metal-theme-neovim"},
+    {src = "https://github.com/chomosuke/typst-preview.nvim"},
+    {src = "https://github.com/mikesmithgh/kitty-scrollback.nvim"},
+    {src = "https://github.com/brianhuster/live-preview.nvim.git"},
+    {src = "https://github.com/projekt0n/github-nvim-theme.git"},
+    {src = "https://github.com/vague-theme/vague.nvim.git"},
+    {src = "https://github.com/chrisgrieser/nvim-origami.git"},
+    {src = "https://codeberg.org/mfussenegger/nvim-dap.git"},
+    {src = "https://github.com/NeogitOrg/neogit.git"},
+    {src = "https://github.com/esmuellert/codediff.nvim"},
+    {src = "https://github.com/igorlfs/nvim-dap-view", version = vim.version.range("1.*")},
 })
 vim.cmd(":hi statusline guibg=NONE")
 
+require("colorizer").setup()
 -- mini config
 require("mini.tabline").setup()
 require("mini.sessions").setup()
 require("mini.starter").setup({
     evaluate_single = true,
-    header = table.concat({
-"                                    ==    ", 
-"                                  ====    ", 
-"                                 =+=+=+   ", 
-"                                 ==+ ==+  ", 
-"                                ====+==+  ", 
-"                     ===        +=+=+===  ", 
-"               ===== ---- =:::   =======  ", 
-"            ======= =---===-::::  =====   ", 
-"          ==================----   +==    ", 
-"         =========== ===== -------------- ", 
-"       ======== -------------------       ", 
-"      ======= ------- -----------=        ", 
-"     ======---------------- --------      ", 
-"    =====------------- ------------       ", 
-"   ==== ---------------------------       ", 
-"   ===----------------- ----------        ", 
-"   ==----------------------------         ", 
-"   =-------------------- -------          ", 
-"    --------------------------            ", 
-"    =-------------------- --              ", 
-"      -------------------                 ", 
-"         ------------                     ", 
-  }, "\n"),
     items = {
       require("mini.starter").sections.builtin_actions(),
       require("mini.starter").sections.recent_files(10, false),
@@ -86,23 +80,57 @@ require("mini.jump").setup()
 require("mini.jump2d").setup()
 require("mini.extra").setup()
 require("mini.ai").setup()
+require("mini.splitjoin").setup()
+-- require("mini.animate").setup({
+--     cursor = {
+--         enable = false,
+--     },
+--     scroll = {
+--         enable = true,
+--
+--         timing = require("mini.animate").gen_timing.quadratic({ duration = 160, easing = "out", unit = "total" }),
+--
+--         subscroll = require("mini.animate").gen_subscroll.equal({ max_output_steps = 120 }),
+--
+--     },
+--     resize = {
+--         enable = false,
+--     },
+--     open = { enable = false},
+--     close = { enable = false },
+-- })
 
--- treesitter
-require'nvim-treesitter'.install { 'rust',  'zig', 'toml', 'hyprlang', 'python', 'qmljs', 'lua', 'zsh', 'go','javascript', 'css', 'typescript', 'cmake', 'cpp', 'typst' }
+local gen_loader = require('mini.snippets').gen_loader
+require('mini.snippets').setup({
+  snippets = {
+    -- Load custom file with global snippets first (adjust for Windows)
+    gen_loader.from_file('~/.config/nvim/snippets/global.json'),
 
-vim.filetype.add({
-  pattern = { [".*/mango/.*%.conf"] = "hyprlang" },
+    -- Load snippets based on current language by reading files from
+    -- "snippets/" subdirectories from 'runtimepath' directories.
+    gen_loader.from_lang(),
+  },
 })
 
+-- treesitter
+require("nvim-treesitter").setup()
 -- keybinds
 vim.keymap.set("n", "<leader>ff", ":Pick files<CR>")
 vim.keymap.set("n", "<leader>fm", ":lua MiniFiles.open()<CR>")
-vim.keymap.set("n", "<leader>c", ":lua MiniPick.start({ source = { items = vim.fn.readdir('/home/krabs/.config/nvim') } })<CR>")
-vim.keymap.set("n", "<leader>p", ":lua MiniFiles.open('/home/krabs/.local/share/nvim/site/pack/core/opt')<CR>")
+vim.keymap.set("n", "<leader>c", ":lua MiniFiles.open('~/.config/nvim')<CR>")
+vim.keymap.set("n", "<leader>p", ":lua MiniFiles.open('~/.local/share/nvim/site/pack/core/opt')<CR>")
 vim.keymap.set("n", "<leader>b", ":Pick buffers<CR>")
 vim.keymap.set("n", "<leader>rg", ":Pick grep_live<CR>")
+vim.keymap.set("n", "<leader>j", ":bnext<CR>")
+vim.keymap.set("n", "<leader>k", ":bprevious<CR>")
 vim.keymap.set("v", "<leader>y", '"+y')
 vim.keymap.set("n", "<leader>yy", '"+Y')
+vim.keymap.set("n", "<leader>d", ':lua vim.lsp.buf.definition()<CR>')
+vim.keymap.set("n", "<leader>D", ':lua vim.lsp.buf.declaration()<CR>')
+vim.keymap.set("n", "<leader><leader>d", ':lua vim.diagnostic.open_float()<CR>')
+vim.keymap.set("n", "<leader>bd", ':bd<CR>')
+vim.keymap.set("n", "<leader>bdd", ':bd!<CR>')
+vim.keymap.set("n", "<leader>bw", ':bwipeout<CR>')
 
 vim.ui.select = require("mini.pick").ui_select
 
@@ -168,7 +196,14 @@ vim.lsp.config("clangd", {
   require("blink.cmp").get_lsp_capabilities()
 })
 
-vim.lsp.enable({"lua_ls", "clangd"})
+vim.lsp.config("ols", {
+    capabilities = require("blink.cmp").get_lsp_capabilities()
+})
+
+vim.lsp.config("basedpyright", {
+    capabilities = require("blink.cmp").get_lsp_capabilities()
+})
+vim.lsp.enable({"lua_ls", "clangd", "tinymist", "rust_analyzer", "ols", "basedpyright"})
 require("blink.cmp").setup({
   -- Disable cmdline
   cmdline = { enabled = false },
@@ -193,12 +228,14 @@ require("blink.cmp").setup({
           { "label", "label_description", gap = 1 },
           { "kind_icon", "kind" }
         },
-      }
+      },
+      auto_show = true
     },
 
     -- Show documentation when selecting a completion item
     documentation = { auto_show = true, auto_show_delay_ms = 500 },
   },
+  snippets = { preset = 'mini_snippets'},
 
   sources = {
     -- Remove 'buffer' if you don't want text completions, by default it's only enabled when LSP returns no items
@@ -208,45 +245,79 @@ require("blink.cmp").setup({
   signature = { enabled = true }
 })
 
--- Matugen theme
 
--- An example subset of your init.lua
 
-local function source_matugen()
-  -- Update this with the location of your output file
-  local matugen_path = os.getenv("HOME") .. "/.config/nvim/generated.lua"  -- dofile doesn't expand $HOME or ~
+-- kitty scrollback
+require("kitty-scrollback").setup()
 
-  local file, err = io.open(matugen_path, "r")
-  -- If the matugen file does not exist (yet or at all), we must initialize a color scheme ourselves
-  if err ~= nil then
-    -- Some placeholder theme, this will be overwritten once matugen kicks in
-    vim.cmd('colorscheme base16-catppuccin-mocha')
+require("black-metal").setup()
 
-    -- Optionally print something to the user
-    vim.print("A matugen style file was not found, but that's okay! The colorscheme will dynamically change if matugen runs!")
-  else
-    dofile(matugen_path)
-    io.close(file)
-  end
-end
+vim.cmd.colorscheme("dark-funeral")
 
--- Main entrypoint on matugen reloads
-local function auxiliary_function()
-  -- Load the matugen style file to get all the new colors
-  local matugen_path = os.getenv("HOME") .. "/.config/nvim/generated.lua"
-  source_matugen()
+require('livepreview.config').set()
 
-  -- Any other options you wish to set upon matugen reloads can also go here!
-  vim.api.nvim_set_hl(0, "Comment", { italic = true })
-end
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
 
--- Register an autocmd to listen for matugen updates
-vim.api.nvim_create_autocmd("Signal", {
-  pattern = "SIGUSR1",
-  callback = auxiliary_function,
+-- default settings (code folding)
+require("origami").setup {
+	useLspFoldsWithTreesitterFallback = {
+		enabled = true,
+		foldmethodIfNeitherIsAvailable = "indent", ---@type string|fun(bufnr: number): string
+	},
+	pauseFoldsOnSearch = true,
+	foldtext = {
+		enabled = true,
+		padding = {
+			character = " ",
+			width = 3,  ---@type number|fun(win: number, foldstart: number, currentVirtualTextLength: number): number
+			hlgroup = nil,
+		},
+		lineCount = {
+			template = "%d lines", -- `%d` is replaced with the number of folded lines
+			hlgroup = "Comment",
+		},
+		diagnosticsCount = true, -- uses hlgroups and icons from `vim.diagnostic.config().signs`
+		gitsignsCount = true, -- requires `gitsigns.nvim`
+		disableOnFt = { "snacks_picker_input" }, ---@type string[]
+	},
+	autoFold = {
+		enabled = true,
+		kinds = { "comment", "imports" }, ---@type lsp.FoldingRangeKind[]
+	},
+	foldKeymaps = {
+		setup = true, -- modifies `h`, `l`, `^`, and `$`
+		closeOnlyOnFirstColumn = false, -- `h` and `^` only fold in the 1st column
+		scrollLeftOnCaret = false, -- `^` should scroll left (basically mapped to `0^`)
+	},
+}
+
+-- dap
+local dap = require('dap')
+dap.adapters.codelldb = {
+  type = "executable",
+  command = "codelldb", -- or if not in $PATH: "/absolute/path/to/codelldb"
+
+  -- On windows you may have to uncomment this:
+  -- detached = false,
+}
+
+dap.configurations.cpp = {
+  {
+    name = "Launch file",
+    type = "codelldb",
+    request = "launch",
+    program = function()
+      return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+    end,
+    cwd = '${workspaceFolder}',
+    stopOnEntry = false,
+  },
+}
+
+-- typst
+require("typst-preview").setup({
+    open_cmd = 'firefox %s -P typst-preview --class typst-preview',
+    port = 10043
 })
-
--- Additionally call this function once on startup to query for matugen's theme
--- or set a default
-auxiliary_function()
 
