@@ -40,9 +40,9 @@ vim.pack.add({
     {src = "https://github.com/chomosuke/typst-preview.nvim"},
     {src = "https://github.com/mikesmithgh/kitty-scrollback.nvim"},
     {src = "https://github.com/brianhuster/live-preview.nvim.git"},
+    {src = "https://github.com/Lommix/godot.nvim"},
     {src = "https://github.com/projekt0n/github-nvim-theme.git"},
     {src = "https://github.com/vague-theme/vague.nvim.git"},
-    {src = "https://github.com/chrisgrieser/nvim-origami.git"},
     {src = "https://codeberg.org/mfussenegger/nvim-dap.git"},
     {src = "https://github.com/NeogitOrg/neogit.git"},
     {src = "https://github.com/esmuellert/codediff.nvim"},
@@ -203,7 +203,10 @@ vim.lsp.config("ols", {
 vim.lsp.config("basedpyright", {
     capabilities = require("blink.cmp").get_lsp_capabilities()
 })
-vim.lsp.enable({"lua_ls", "clangd", "tinymist", "rust_analyzer", "ols", "basedpyright"})
+vim.lsp.config("rust_analyzer", {
+    capabilities = require("blink.cmp").get_lsp_capabilities()
+})
+vim.lsp.enable({"lua_ls", "clangd", "tinymist", "rust_analyzer", "ols", "basedpyright", "roslyn_ls"})
 require("blink.cmp").setup({
   -- Disable cmdline
   cmdline = { enabled = false },
@@ -245,52 +248,11 @@ require("blink.cmp").setup({
   signature = { enabled = true }
 })
 
-
-
--- kitty scrollback
-require("kitty-scrollback").setup()
-
 require("black-metal").setup()
 
-vim.cmd.colorscheme("dark-funeral")
+vim.cmd.colorscheme("emperor")
 
 require('livepreview.config').set()
-
-vim.opt.foldlevel = 99
-vim.opt.foldlevelstart = 99
-
--- default settings (code folding)
-require("origami").setup {
-	useLspFoldsWithTreesitterFallback = {
-		enabled = true,
-		foldmethodIfNeitherIsAvailable = "indent", ---@type string|fun(bufnr: number): string
-	},
-	pauseFoldsOnSearch = true,
-	foldtext = {
-		enabled = true,
-		padding = {
-			character = " ",
-			width = 3,  ---@type number|fun(win: number, foldstart: number, currentVirtualTextLength: number): number
-			hlgroup = nil,
-		},
-		lineCount = {
-			template = "%d lines", -- `%d` is replaced with the number of folded lines
-			hlgroup = "Comment",
-		},
-		diagnosticsCount = true, -- uses hlgroups and icons from `vim.diagnostic.config().signs`
-		gitsignsCount = true, -- requires `gitsigns.nvim`
-		disableOnFt = { "snacks_picker_input" }, ---@type string[]
-	},
-	autoFold = {
-		enabled = true,
-		kinds = { "comment", "imports" }, ---@type lsp.FoldingRangeKind[]
-	},
-	foldKeymaps = {
-		setup = true, -- modifies `h`, `l`, `^`, and `$`
-		closeOnlyOnFirstColumn = false, -- `h` and `^` only fold in the 1st column
-		scrollLeftOnCaret = false, -- `^` should scroll left (basically mapped to `0^`)
-	},
-}
 
 -- dap
 local dap = require('dap')
@@ -321,3 +283,32 @@ require("typst-preview").setup({
     port = 10043
 })
 
+require("godot").setup(
+    {
+        -- Path to your Godot executable
+        bin = "/usr/bin/godot-rc",
+
+        -- DAP configuration
+        dap = {
+            host = "127.0.0.1",
+            port = 6006,
+        },
+
+        -- GUI settings for console (passed to nvim_open_win)
+        gui = {
+            console_config = {
+                anchor = "SW",
+                border = "double",
+                col = 1,
+                height = 10,
+                relative = "editor",
+                row = 99999,
+                style = "minimal",
+                width = 99999,
+            },
+        },
+
+        -- Expose user commands automatically (optional)
+        expose_commands = true,
+    }
+)
